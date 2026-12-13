@@ -1,0 +1,27 @@
+{
+  "name": "ガメンブンドキ｜画面の作図道具",
+  "short_name": "ガメンブンドキ",
+  "description": "電子黒板やプロジェクターで使う作図道具。分度器（半円・全円、内外2重の目もり、読み取り用の腕つき）・定規（mm目もり、回転）・コンパス（針をさして半径を決め、ぐるっと回して弧をかく）をドラッグで動かせます。点・直線・線分・フリーハンド、2点",
+  "id": "/gamen-bundoki/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#b45309",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
