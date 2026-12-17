@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ガメンブンドキ｜分度器・定規・コンパスを画面に出して、黒板（大画面）で動かして見せる</title>
+<meta name="description" content="電子黒板やプロジェクターで使う作図道具。分度器（半円・全円、内外2重の目もり、読み取り用の腕つき）・定規（mm目もり、回転）・コンパス（針をさして半径を決め、ぐるっと回して弧をかく）をドラッグで動かせます。点・直線・線分・フリーハンド、2点の長さと3点の角度の計測、交点へのすいつき、元に戻す、PNG保存。プリントの写真を背景にして、その上で測ることもできます。1cm の大きさは画面に合わせて調整できます。">
+<meta name="theme-color" content="#b45309">
+<meta property="og:title" content="ガメンブンドキ｜分度器・定規・コンパスを画面に出して、黒板（大画面）で動かして見せる">
+<meta property="og:type" content="website">
+<meta property="og:description" content="電子黒板やプロジェクターで使う作図道具。分度器（半円・全円、内外2重の目もり、読み取り用の腕つき）・定規（mm目もり、回転）・コンパス（針をさして半径を決め、ぐるっと回して弧をかく）をドラッグで動かせます。点・直線・線分・フリーハンド、2点の長さと3点の角度の計測、交点へのすいつき、元に戻す、PNG保存。プリントの写真を背景にして、その上で測ることもできます。1cm の大きさは画面に合わせて調整できます。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ガメンブンドキ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#b45309}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.gb-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+#cv{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tbar .tb{padding:7px 11px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;font-size:14px}
+.tbar .tb.on{border-color:var(--a);background:#fef3c7}
+.tbar .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.msg{font-size:14px;color:#92400e;min-height:20px;margin-top:6px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;cursor:pointer}
+.sw.on{box-shadow:0 0 0 3px var(--a)}
+.full .gb-wrap{position:fixed;inset:0;z-index:50;border-radius:0}
+.full #cv{height:100vh;width:100vw}
+.full .ftb{position:fixed;left:8px;top:8px;z-index:51;background:#fffd;border-radius:12px;padding:6px;box-shadow:0 4px 18px #0003}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">◠</div><div>ガメンブンドキ<small>画面の作図道具</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+function pickImg(accept='image/*'){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>res(i.files[0]||null);i.click()})}
+const KEY='gamen-bundoki.v1';const W=1200,H=720;
+function defaults(){return {v:1,tool:'move',items:[],cm:38,color:'#1d4ed8',width:3,grid:'grid',prot:{show:true,x:420,y:460,rot:0,full:false,arm:60},ruler:{show:true,x:560,y:150,rot:0,len:15},comp:{show:true,c:null,r:0,sweep:null},nextLab:0,bg:null}}
+let S=defaults();let undo=[];
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j,comp:{...defaults().comp,show:j.comp?.show??true}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,bg:S.bg&&S.bg.length<1500000?S.bg:null}))}catch(e){}}
+function pushUndo(){undo.push(JSON.stringify(S.items));if(undo.length>80)undo.shift()}
+const d2r=Math.PI/180;const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const rot=(p,o,deg)=>{const r=deg*d2r,c=Math.cos(r),s=Math.sin(r);const x=p[0]-o[0],y=p[1]-o[1];return [o[0]+x*c-y*s,o[1]+x*s+y*c]};
+// ---- スナップ点
+function snapPts(){const P=[];for(const it of S.items){if(it.t==='pt')P.push(it.p);if(it.t==='line'||it.t==='seg'){P.push(it.a,it.b)}if(it.t==='arc')P.push(it.c)}
+ const L=S.items.filter(i=>i.t==='line'||i.t==='seg'),C=S.items.filter(i=>i.t==='arc');
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=llx(L[i],L[j]);if(p)P.push(p)}
+ for(const l of L)for(const c of C)lcx(l,c).forEach(p=>P.push(p));
+ for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)ccx(C[i],C[j]).forEach(p=>P.push(p));return P}
+function onSeg(l,p,t){if(l.t==='line')return true;return t>=-1e-6&&t<=1+1e-6}
+function llx(l1,l2){const [x1,y1]=l1.a,[x2,y2]=l1.b,[x3,y3]=l2.a,[x4,y4]=l2.b;const d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(d)<1e-9)return null;const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d,u=-((x1-x2)*(y1-y3)-(y1-y2)*(x1-x3))/d;if(!onSeg(l1,null,t)||!onSeg(l2,null,u))return null;return [x1+t*(x2-x1),y1+t*(y2-y1)]}
+function inArc(c,p){if(c.full)return true;let a=Math.atan2(p[1]-c.c[1],p[0]-c.c[0])/d2r;let s=c.a0,e=c.a1;if(e<s)[s,e]=[e,s];while(a<s)a+=360;while(a>s+360)a-=360;return a<=e+0.5}
+function lcx(l,c){const [x1,y1]=l.a,[x2,y2]=l.b;const dx=x2-x1,dy=y2-y1;const fx=x1-c.c[0],fy=y1-c.c[1];const A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),Cc=fx*fx+fy*fy-c.r*c.r;const D=B*B-4*A*Cc;if(D<0)return [];const R=[];for(const s of [-1,1]){const t=(-B+s*Math.sqrt(D))/(2*A);const p=[x1+t*dx,y1+t*dy];if(onSeg(l,p,t)&&inArc(c,p))R.push(p)}return R}
+function ccx(a,b){const d=dist(a.c,b.c);if(d<1e-6||d>a.r+b.r||d<Math.abs(a.r-b.r))return [];const x=(d*d+a.r*a.r-b.r*b.r)/(2*d);const h=Math.sqrt(Math.max(0,a.r*a.r-x*x));const ux=(b.c[0]-a.c[0])/d,uy=(b.c[1]-a.c[1])/d;const px=a.c[0]+ux*x,py=a.c[1]+uy*x;return [[px-uy*h,py+ux*h],[px+uy*h,py-ux*h]].filter(p=>inArc(a,p)&&inArc(b,p))}
+function snap(p,ex){let best=null,bd=14;for(const q of snapPts()){const d=dist(p,q);if(d<bd){bd=d;best=q}}return best?[...best]:p}
+// ---- 描画
+const cm=()=>S.cm;
+function gridSVG(){if(S.grid==='none')return '';const st=S.grid==='mm'?cm()/2:cm();let s='';for(let x=0;x<=W;x+=st)s+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#e8edf3" stroke-width="${S.grid==='mm'&&Math.round(x/st)%2?0.6:1}"/>`;for(let y=0;y<=H;y+=st)s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#e8edf3" stroke-width="${S.grid==='mm'&&Math.round(y/st)%2?0.6:1}"/>`;return s}
+function itemSVG(it){const c=it.c0||'#1d4ed8',w=it.w||3;switch(it.t){
+ case 'pt':return `<circle cx="${it.p[0]}" cy="${it.p[1]}" r="5" fill="${c}"/><text x="${it.p[0]+9}" y="${it.p[1]-9}" font-size="22" font-weight="bold" fill="${c}">${esc(it.lab||'')}</text>`;
+ case 'seg':return `<line x1="${it.a[0]}" y1="${it.a[1]}" x2="${it.b[0]}" y2="${it.b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ case 'line':{const dx=it.b[0]-it.a[0],dy=it.b[1]-it.a[1];const L=Math.hypot(dx,dy)||1;const k=3000/L;return `<line x1="${it.a[0]-dx*k}" y1="${it.a[1]-dy*k}" x2="${it.b[0]+dx*k}" y2="${it.b[1]+dy*k}" stroke="${c}" stroke-width="${w}"/>`}
+ case 'arc':{if(it.full||Math.abs(it.a1-it.a0)>=359.5)return `<circle cx="${it.c[0]}" cy="${it.c[1]}" r="${it.r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;const p0=[it.c[0]+it.r*Math.cos(it.a0*d2r),it.c[1]+it.r*Math.sin(it.a0*d2r)],p1=[it.c[0]+it.r*Math.cos(it.a1*d2r),it.c[1]+it.r*Math.sin(it.a1*d2r)];const sw=it.a1>it.a0?1:0,lg=Math.abs(it.a1-it.a0)>180?1:0;return `<path d="M${p0[0]} ${p0[1]}A${it.r} ${it.r} 0 ${lg} ${sw} ${p1[0]} ${p1[1]}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}
+ case 'free':return `<polyline points="${it.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ case 'len':{const m=[(it.a[0]+it.b[0])/2,(it.a[1]+it.b[1])/2];const L=(dist(it.a,it.b)/cm()).toFixed(1);return `<line x1="${it.a[0]}" y1="${it.a[1]}" x2="${it.b[0]}" y2="${it.b[1]}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/><rect x="${m[0]-38}" y="${m[1]-30}" width="76" height="26" rx="8" fill="#fff" stroke="#dc2626"/><text x="${m[0]}" y="${m[1]-11}" text-anchor="middle" font-size="17" font-weight="bold" fill="#dc2626">${L} cm</text>`}
+ case 'ang':{const a1=Math.atan2(it.a[1]-it.b[1],it.a[0]-it.b[0]),a2=Math.atan2(it.c[1]-it.b[1],it.c[0]-it.b[0]);let d=(a2-a1)/d2r;while(d>180)d-=360;while(d<-180)d+=360;const deg=Math.abs(d);const r=34;const p0=[it.b[0]+r*Math.cos(a1),it.b[1]+r*Math.sin(a1)],p1=[it.b[0]+r*Math.cos(a2),it.b[1]+r*Math.sin(a2)];const mid=a1+d*d2r/2;return `<line x1="${it.a[0]}" y1="${it.a[1]}" x2="${it.b[0]}" y2="${it.b[1]}" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${it.c[0]}" y1="${it.c[1]}" x2="${it.b[0]}" y2="${it.b[1]}" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M${p0[0]} ${p0[1]}A${r} ${r} 0 0 ${d>0?1:0} ${p1[0]} ${p1[1]}" fill="none" stroke="#7c3aed" stroke-width="2.5"/><text x="${it.b[0]+60*Math.cos(mid)}" y="${it.b[1]+60*Math.sin(mid)+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="#7c3aed">${deg.toFixed(1)}°</text>`}}return ''}
+function protSVG(){const p=S.prot;if(!p.show)return '';const R=5.4*cm(),r2=R-0.9*cm();const o=[p.x,p.y];let s=`<g transform="rotate(${p.rot} ${p.x} ${p.y})">`;
+ s+=p.full?`<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="#fde68a" fill-opacity=".35" stroke="#b45309" stroke-width="1.5"/>`:`<path d="M${p.x-R-12} ${p.y+14}L${p.x-R-12} ${p.y}A${R+12} ${R+12} 0 0 1 ${p.x+R+12} ${p.y}L${p.x+R+12} ${p.y+14}Z" fill="#fde68a" fill-opacity=".38" stroke="#b45309" stroke-width="1.5"/>`;
+ const lim=p.full?359:180;for(let a=0;a<=lim;a++){const L=a%10===0?16:a%5===0?11:6;const t=-a*d2r;const x1=p.x+R*Math.cos(t),y1=p.y+R*Math.sin(t),x2=p.x+(R-L)*Math.cos(t),y2=p.y+(R-L)*Math.sin(t);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#78350f" stroke-width="${a%10?0.8:1.4}"/>`;
+  if(a%10===0&&(p.full?a<360:true)){const tx=p.x+(R-27)*Math.cos(t),ty=p.y+(R-27)*Math.sin(t);s+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11" fill="#78350f" transform="rotate(${90-a} ${tx} ${ty})">${p.full?a:180-a}</text>`;const ix=p.x+(R-45)*Math.cos(t),iy=p.y+(R-45)*Math.sin(t);if(!p.full)s+=`<text x="${ix}" y="${iy+4}" text-anchor="middle" font-size="10" fill="#b91c1c" transform="rotate(${90-a} ${ix} ${iy})">${a}</text>`}}
+ s+=`<line x1="${p.x-R}" y1="${p.y}" x2="${p.x+R}" y2="${p.y}" stroke="#78350f" stroke-width="1"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="none" stroke="#78350f" stroke-width="1.5"/><line x1="${p.x}" y1="${p.y-10}" x2="${p.x}" y2="${p.y+10}" stroke="#78350f"/>`;
+ // 読み取りの腕
+ const t=-p.arm*d2r;s+=`<line x1="${p.x}" y1="${p.y}" x2="${p.x+(R+30)*Math.cos(t)}" y2="${p.y+(R+30)*Math.sin(t)}" stroke="#dc2626" stroke-width="2.5"/><circle data-h="arm" cx="${p.x+(R+30)*Math.cos(t)}" cy="${p.y+(R+30)*Math.sin(t)}" r="12" fill="#dc2626" fill-opacity=".85" style="cursor:grab"/>`;
+ s+=`<circle data-h="protRot" cx="${p.x+R+12}" cy="${p.y+7}" r="11" fill="#b45309" style="cursor:grab"/><text x="${p.x+R+12}" y="${p.y+12}" text-anchor="middle" font-size="13" fill="#fff" pointer-events="none">⟳</text>`;
+ s+=`<path data-h="protBody" d="${p.full?`M${p.x-R} ${p.y}A${R} ${R} 0 1 1 ${p.x+R} ${p.y}A${R} ${R} 0 1 1 ${p.x-R} ${p.y}`:`M${p.x-R} ${p.y}A${R} ${R} 0 0 1 ${p.x+R} ${p.y}Z`}" fill="transparent" style="cursor:move"/>`;
+ s+=`</g>`;const rd=((p.arm%360)+360)%360;s+=`<g pointer-events="none"><rect x="${p.x-80}" y="${p.y+20}" width="160" height="30" rx="8" fill="#fff" stroke="#dc2626"/><text x="${p.x}" y="${p.y+42}" text-anchor="middle" font-size="19" font-weight="bold" fill="#dc2626">${p.full?rd.toFixed(0)+'°':rd<=180?`${rd.toFixed(0)}°（外 ${(180-rd).toFixed(0)}°）`:'—'}</text></g>`;return s}
+function rulerSVG(){const r=S.ruler;if(!r.show)return '';const L=r.len*cm(),h=1.6*cm();let s=`<g transform="rotate(${r.rot} ${r.x} ${r.y})"><rect data-h="rulBody" x="${r.x-10}" y="${r.y}" width="${L+20}" height="${h}" rx="4" fill="#bfdbfe" fill-opacity=".55" stroke="#1e40af" stroke-width="1.2" style="cursor:move"/>`;
+ for(let i=0;i<=r.len*10;i++){const x=r.x+i*cm()/10;const t=i%10===0?16:i%5===0?11:6;s+=`<line x1="${x}" y1="${r.y}" x2="${x}" y2="${r.y+t}" stroke="#1e3a8a" stroke-width="${i%10?0.7:1.3}" pointer-events="none"/>`;if(i%10===0)s+=`<text x="${x}" y="${r.y+30}" text-anchor="middle" font-size="12" fill="#1e3a8a" pointer-events="none">${i/10}</text>`}
+ s+=`<circle data-h="rulRot" cx="${r.x+L+10}" cy="${r.y+h/2}" r="11" fill="#1e40af" style="cursor:grab"/><text x="${r.x+L+10}" y="${r.y+h/2+5}" text-anchor="middle" font-size="13" fill="#fff" pointer-events="none">⟳</text></g>`;
+ return s+`<g pointer-events="none"><text x="${r.x}" y="${r.y-8}" font-size="12" fill="#1e40af">${(((r.rot%360)+360)%360).toFixed(0)}°</text></g>`}
+function compSVG(){const c=S.comp;if(S.tool!=='compass'||!c.c)return '';const p=c.pen||[c.c[0]+c.r,c.c[1]];const mid=[(c.c[0]+p[0])/2,(c.c[1]+p[1])/2];const n=[-(p[1]-c.c[1]),p[0]-c.c[0]];const L=Math.hypot(n[0],n[1])||1;const apex=[mid[0]+n[0]/L*Math.max(60,c.r*.7),mid[1]+n[1]/L*Math.max(60,c.r*.7)];const ap=apex[1]>mid[1]?[mid[0]-n[0]/L*Math.max(60,c.r*.7),mid[1]-n[1]/L*Math.max(60,c.r*.7)]:apex;
+ return `<g pointer-events="none"><circle cx="${c.c[0]}" cy="${c.c[1]}" r="${c.r}" fill="none" stroke="#94a3b8" stroke-dasharray="4 6"/><line x1="${ap[0]}" y1="${ap[1]}" x2="${c.c[0]}" y2="${c.c[1]}" stroke="#475569" stroke-width="5" stroke-linecap="round"/><line x1="${ap[0]}" y1="${ap[1]}" x2="${p[0]}" y2="${p[1]}" stroke="#475569" stroke-width="5" stroke-linecap="round"/><circle cx="${ap[0]}" cy="${ap[1]}" r="8" fill="#334155"/><circle cx="${c.c[0]}" cy="${c.c[1]}" r="3" fill="#dc2626"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${S.color}"/><text x="${ap[0]+12}" y="${ap[1]}" font-size="15" font-weight="bold" fill="#334155">半径 ${(c.r/cm()).toFixed(1)}cm</text></g>`}
+let prev=null;// 作図中のプレビュー
+function draw(){const sv=$('#cv');if(!sv)return;sv.innerHTML=`${S.bg?`<image href="${S.bg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" opacity=".9"/>`:''}${gridSVG()}${S.items.map(itemSVG).join('')}${prev?itemSVG(prev):''}${pend.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="none" stroke="#dc2626" stroke-width="2"/>`).join('')}${rulerSVG()}${protSVG()}${compSVG()}${hover?`<circle cx="${hover[0]}" cy="${hover[1]}" r="8" fill="none" stroke="#f59e0b" stroke-width="2"/>`:''}`}
+let pend=[],hover=null;
+const TOOLS=[['move','✋ 動かす'],['pt','• 点'],['seg','／ 線分'],['line','⟷ 直線'],['free','✎ 手がき'],['compass','◯ コンパス'],['len','📏 長さ'],['ang','∠ 角度'],['erase','⌫ 消す']];
+const HELP={move:'分度器・定規をドラッグで動かす。⟳ で回転、分度器の赤い丸で角度を読む。',pt:'クリックで点（A, B, C…と名前がつく）。',seg:'2点をクリック（またはドラッグ）で線分。点や交点にすいつきます。',line:'2点を通る直線。',free:'ドラッグで自由にかく。',compass:'① 針をさす点からドラッグして半径を決める → ② そのままもう一度ドラッグして回すと弧がかけます。新しい中心は「針をさしなおす」。',len:'2点をクリックすると長さ（cm）。',ang:'3点（はし・頂点・はし）の順にクリックすると角度。',erase:'消したい線や点をクリック。'};
+function render(){$('#tabs').innerHTML='';$('#hdrR').innerHTML=`<button class="btn sm ghost" data-act="full">⛶ 全画面</button>`;
+ $('#main').innerHTML=`<div class="card ftb"><div class="tbar">${TOOLS.map(([k,n])=>`<button class="tb ${S.tool===k?'on':''}" data-tool="${k}">${n}</button>`).join('')}<span class="sep"></span>
+ <label class="tb"><input type="checkbox" id="pS" ${S.prot.show?'checked':''}> 分度器</label><label class="tb"><input type="checkbox" id="pF" ${S.prot.full?'checked':''}> 全円</label><label class="tb"><input type="checkbox" id="rS" ${S.ruler.show?'checked':''}> 定規</label>
+ <span class="sep"></span>${['#1d4ed8','#dc2626','#16a34a','#0f172a','#f59e0b'].map(c=>`<span class="sw ${S.color===c?'on':''}" data-col="${c}" style="background:${c}"></span>`).join('')}<select class="inp" id="wS" style="width:auto">${[2,3,5,8].map(w=>`<option ${S.width===w?'selected':''}>${w}</option>`).join('')}</select>
+ <span class="sep"></span><button class="tb" data-act="undo">↶ 戻す</button><button class="tb" data-act="clear">全消し</button>${S.tool==='compass'?'<button class="tb" data-act="repin">📍 針をさしなおす</button>':''}</div>
+ <div class="msg">${HELP[S.tool]}</div></div>
+ <div class="gb-wrap"><svg id="cv" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"></svg></div>
+ <div class="card"><div class="row"><span class="b">背景</span><select class="inp" id="gS" style="width:auto"><option value="grid" ${S.grid==='grid'?'selected':''}>1cm方眼</option><option value="mm" ${S.grid==='mm'?'selected':''}>5mm方眼</option><option value="none" ${S.grid==='none'?'selected':''}>なし</option></select><button class="btn sm ghost" data-act="bg">🖼 写真を背景に</button>${S.bg?'<button class="btn sm ghost" data-act="bgx">背景を外す</button>':''}
+ <span class="sep"></span><span class="b">1cm ＝</span><input type="range" id="cmR" min="20" max="90" value="${S.cm}"><span>${S.cm}px</span><span class="small muted">（画面に本物の定規を当てて合わせると実物大）</span><span class="sep"></span><button class="btn sm ghost" data-act="png">PNG保存</button></div></div>`;
+ draw();bind()}
+function svgPt(e){const sv=$('#cv');const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());return [q.x,q.y]}
+let drag=null;
+function hitItem(p){let best=-1,bd=12;S.items.forEach((it,i)=>{let d=1e9;if(it.t==='pt')d=dist(p,it.p);else if(it.t==='seg'||it.t==='len'||it.t==='line'){const [a,b]=[it.a,it.b];const dx=b[0]-a[0],dy=b[1]-a[1];let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);if(it.t!=='line')t=Math.max(0,Math.min(1,t));d=dist(p,[a[0]+t*dx,a[1]+t*dy])}else if(it.t==='arc'){d=Math.abs(dist(p,it.c)-it.r);if(!inArc(it,p))d=1e9}else if(it.t==='free')d=Math.min(...it.pts.map(q=>dist(p,q)));else if(it.t==='ang')d=dist(p,it.b);if(d<bd){bd=d;best=i}});return best}
+function bind(){const sv=$('#cv');
+ sv.addEventListener('pointerdown',e=>{const p=svgPt(e);const h=e.target.dataset?.h;try{sv.setPointerCapture(e.pointerId)}catch(_){}
+  if(h&&(S.tool==='move'||h==='arm'||h==='protRot'||h==='rulRot')){drag={h,start:p,o:JSON.parse(JSON.stringify({prot:S.prot,ruler:S.ruler}))};return}
+  const sp=snap(p);const t=S.tool;
+  if(t==='pt'){pushUndo();S.items.push({t:'pt',p:sp,lab:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[S.nextLab%26]+(S.nextLab>=26?Math.floor(S.nextLab/26):''),c0:S.color});S.nextLab++;save();draw();return}
+  if(t==='seg'||t==='line'){if(!pend.length){pend=[sp];drag={h:'mk',start:sp}}else{pushUndo();S.items.push({t,a:pend[0],b:sp,c0:S.color,w:S.width});pend=[];prev=null;save()}draw();return}
+  if(t==='len'){pend.push(sp);if(pend.length===2){pushUndo();S.items.push({t:'len',a:pend[0],b:pend[1]});pend=[];save()}draw();return}
+  if(t==='ang'){pend.push(sp);if(pend.length===3){pushUndo();S.items.push({t:'ang',a:pend[0],b:pend[1],c:pend[2]});pend=[];save()}draw();return}
+  if(t==='free'){pushUndo();const it={t:'free',pts:[p],c0:S.color,w:S.width};S.items.push(it);drag={h:'free',it};return}
+  if(t==='erase'){const i=hitItem(p);if(i>=0){pushUndo();S.items.splice(i,1);save();draw()}return}
+  if(t==='compass'){const c=S.comp;if(!c.c||c.setting){c.c=sp;c.r=0;c.setting=true;drag={h:'cr'};}else{const a=Math.atan2(p[1]-c.c[1],p[0]-c.c[0])/d2r;pushUndo();const it={t:'arc',c:[...c.c],r:c.r,a0:a,a1:a,c0:S.color,w:S.width};S.items.push(it);drag={h:'sweep',it,last:a}}draw()}});
+ sv.addEventListener('pointermove',e=>{const p=svgPt(e);if(!drag){if(['seg','line','len','ang','pt','compass'].includes(S.tool)){const s=snap(p);const nh=s!==p&&(s[0]!==p[0]||s[1]!==p[1])?s:null;if(String(nh)!==String(hover)){hover=nh;if(pend.length&&(S.tool==='seg'||S.tool==='line'))prev={t:S.tool,a:pend[0],b:snap(p),c0:S.color,w:S.width};draw()}else if(pend.length&&(S.tool==='seg'||S.tool==='line')){prev={t:S.tool,a:pend[0],b:snap(p),c0:S.color,w:S.width};draw()}}return}
+  const d=drag;if(d.h==='protBody'){S.prot.x=d.o.prot.x+p[0]-d.start[0];S.prot.y=d.o.prot.y+p[1]-d.start[1]}
+  else if(d.h==='protRot'){S.prot.rot=Math.round(Math.atan2(p[1]-S.prot.y,p[0]-S.prot.x)/d2r)}
+  else if(d.h==='arm'){const a=-Math.atan2(p[1]-S.prot.y,p[0]-S.prot.x)/d2r-(-S.prot.rot);let v=-(Math.atan2(p[1]-S.prot.y,p[0]-S.prot.x)/d2r-S.prot.rot);v=((v%360)+360)%360;S.prot.arm=Math.round(v)}
+  else if(d.h==='rulBody'){S.ruler.x=d.o.ruler.x+p[0]-d.start[0];S.ruler.y=d.o.ruler.y+p[1]-d.start[1]}
+  else if(d.h==='rulRot'){S.ruler.rot=Math.round(Math.atan2(p[1]-(S.ruler.y),p[0]-S.ruler.x)/d2r)}
+  else if(d.h==='free'){d.it.pts.push([Math.round(p[0]),Math.round(p[1])])}
+  else if(d.h==='mk'){prev={t:S.tool,a:d.start,b:snap(p),c0:S.color,w:S.width}}
+  else if(d.h==='cr'){const s=snap(p);S.comp.r=dist(S.comp.c,s);S.comp.pen=s}
+  else if(d.h==='sweep'){const a=Math.atan2(p[1]-S.comp.c[1],p[0]-S.comp.c[0])/d2r;let da=a-d.last;while(da>180)da-=360;while(da<-180)da+=360;d.it.a1+=da;d.last=a;if(Math.abs(d.it.a1-d.it.a0)>=360){d.it.full=true}S.comp.pen=[S.comp.c[0]+S.comp.r*Math.cos(a*d2r),S.comp.c[1]+S.comp.r*Math.sin(a*d2r)]}
+  draw()});
+ sv.addEventListener('pointerup',e=>{const p=svgPt(e);const d=drag;drag=null;if(!d)return;
+  if(d.h==='mk'){const b=snap(p);if(dist(b,d.start)>8){pushUndo();S.items.push({t:S.tool,a:d.start,b,c0:S.color,w:S.width});pend=[];prev=null}}
+  if(d.h==='cr'){S.comp.setting=S.comp.r<4;if(S.comp.r<4)S.comp.c=null}
+  if(d.h==='sweep'){if(Math.abs(d.it.a1-d.it.a0)<1){S.items.splice(S.items.indexOf(d.it),1);undo.pop()}else if(d.it.a1<d.it.a0){[d.it.a0,d.it.a1]=[d.it.a1,d.it.a0]}}
+  save();draw()})}
+const ACT={undo(){if(!undo.length)return;S.items=JSON.parse(undo.pop());save();draw()},async clear(){if(!S.items.length)return;if(await confirmBox('かいたものを全部消しますか？')){pushUndo();S.items=[];S.nextLab=0;pend=[];save();draw()}},
+ repin(){S.comp.c=null;S.comp.setting=true;draw()},
+ full(){document.body.classList.toggle('full');draw()},
+ async bg(){const f=await pickImg('image/*');if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,1600/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.bg=c.toDataURL('image/jpeg',.82);save();render()};img.src=r.result};r.readAsDataURL(f)},
+ bgx(){S.bg=null;save();render()},
+ png(){const sv=$('#cv');const xml=new XMLSerializer().serializeToString(sv);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*1.5;c.height=H*1.5;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>download('作図.png',b),'image/png')};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)}};
+document.addEventListener('click',e=>{const t=e.target;const tl=t.closest('[data-tool]');if(tl){S.tool=tl.dataset.tool;pend=[];prev=null;if(S.tool==='compass'&&!S.comp.c)S.comp.setting=true;save();render();return}
+ const c=t.closest('[data-col]');if(c){S.color=c.dataset.col;save();render();return}
+ const a=t.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act]()});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='pS')S.prot.show=e.target.checked;else if(id==='pF')S.prot.full=e.target.checked;else if(id==='rS')S.ruler.show=e.target.checked;else if(id==='wS')S.width=+e.target.value;else if(id==='gS')S.grid=e.target.value;else return;save();draw()});
+document.addEventListener('input',e=>{if(e.target.id==='cmR'){S.cm=+e.target.value;e.target.nextElementSibling.textContent=S.cm+'px';save();draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pend=[];prev=null;if(document.body.classList.contains('full'))document.body.classList.remove('full');draw()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();ACT.undo()}});
+$('#logo').onclick=()=>{};
+load();render();registerSW();
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-badge,.zm-foot a{text-decoration:none!important;cursor:pointer}.zm-badge{color:#57534e!important}.zm-foot a{display:inline-flex;align-items:center;gap:6px;color:inherit!important;padding:6px 8px}.zm-badge:focus-visible,.zm-foot a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('a');b.className='zm-badge';b.href='https://www.instagram.com/zoemon123/';b.target='_blank';b.rel='noopener noreferrer';b.title='ぞえもんのInstagramをひらく';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<a href="https://www.instagram.com/zoemon123/" target="_blank" rel="noopener noreferrer" title="ぞえもんのInstagramをひらく"><img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span></a>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>
